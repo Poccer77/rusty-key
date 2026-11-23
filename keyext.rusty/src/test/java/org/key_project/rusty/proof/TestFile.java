@@ -30,7 +30,6 @@ public class TestFile {
     /// @param pathName Path whose associated [File] object will be returned.
     /// @return [File] object pointing to given path name relative to given base directory.
     static File getAbsoluteFile(File baseDirectory, String pathName) {
-
         /*
          * Caller of this method must provide an absolute path as base directory.
          */
@@ -248,7 +247,7 @@ public class TestFile {
          * Reload proof and dispose corresponding KeY environment immediately afterwards. If no
          * exception is thrown it is assumed that loading works properly.
          */
-        KeYEnvironment proofLoadEnvironment = null;
+        KeYEnvironment<DefaultUserInterfaceControl> proofLoadEnvironment = null;
         Proof reloadedProof = null;
         try {
             proofLoadEnvironment = KeYEnvironment.load(proofFile);

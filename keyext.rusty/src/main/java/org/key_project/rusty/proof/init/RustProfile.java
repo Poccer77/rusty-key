@@ -26,6 +26,7 @@ import org.key_project.util.collection.ImmutableSet;
 
 import org.jspecify.annotations.NonNull;
 
+@SuppressWarnings("unchecked")
 public class RustProfile implements Profile {
     public static final String NAME = "Rust Profile";
 
@@ -112,8 +113,16 @@ public class RustProfile implements Profile {
     }
 
     /// returns a copy of the selected goal chooser builder
+    @SuppressWarnings("unchecked")
     @Override
     public GoalChooserFactory<@NonNull Proof, @NonNull Goal> getSelectedGoalChooserBuilder() {
         return prototype.copy();
+    }
+
+    /// The standard RustyDL profile is the one validated for concurrent goal processing, so it opts
+    /// into the multicore prover. Specialised sub-profiles override this back to `false`.
+    @Override
+    public boolean supportsParallelAutomode() {
+        return true;
     }
 }
