@@ -14,5 +14,4 @@ public record ImplItem(
         Generics generics,
         ImplItemKind kind,
         Span span) {
-
 }

@@ -17,6 +17,7 @@ import org.key_project.rusty.ast.expr.BlockExpression;
 import org.key_project.rusty.ast.ty.RustType;
 import org.key_project.rusty.ast.visitor.Visitor;
 import org.key_project.rusty.parser.hir.LocalDefId;
+import org.key_project.rusty.parser.hir.item.ImplicitSelfKind;
 import org.key_project.util.collection.ImmutableList;
 
 import org.jspecify.annotations.NonNull;
@@ -52,14 +53,6 @@ public class Function implements Item, Named {
 
     public @Nullable GenericParam[] getGenericParams() {
         return genericParams;
-    }
-
-    public enum ImplicitSelfKind {
-        Imm,
-        Mut,
-        RefImm,
-        RefMut,
-        None,
     }
 
     @Override

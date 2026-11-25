@@ -15,9 +15,12 @@ import org.key_project.rusty.ast.abstraction.*;
 import org.key_project.rusty.ast.abstraction.Enum;
 import org.key_project.rusty.ast.abstraction.GenericEnum;
 import org.key_project.rusty.ast.abstraction.GenericParam;
+import org.key_project.rusty.ast.abstraction.Struct;
+import org.key_project.rusty.ast.abstraction.Variant;
 import org.key_project.rusty.ast.expr.*;
 import org.key_project.rusty.ast.expr.Expr;
 import org.key_project.rusty.ast.fn.Function;
+import org.key_project.rusty.ast.fn.ImplFunction;
 import org.key_project.rusty.ast.fn.FunctionParam;
 import org.key_project.rusty.ast.fn.FunctionParamPattern;
 import org.key_project.rusty.ast.pat.*;
@@ -35,9 +38,7 @@ import org.key_project.rusty.logic.sort.*;
 import org.key_project.rusty.parser.hir.*;
 import org.key_project.rusty.parser.hir.expr.*;
 import org.key_project.rusty.parser.hir.hirty.*;
-import org.key_project.rusty.parser.hir.item.Fn;
-import org.key_project.rusty.parser.hir.item.FnRetTy;
-import org.key_project.rusty.parser.hir.item.ImplicitSelfKind;
+import org.key_project.rusty.parser.hir.item.*;
 import org.key_project.rusty.parser.hir.pat.ByRef;
 import org.key_project.rusty.parser.hir.pat.Pat;
 import org.key_project.rusty.parser.hir.pat.PatExprKind;
@@ -221,19 +222,27 @@ public class HirConverter {
 
     private Impl convertImpl(org.key_project.rusty.parser.hir.item.Impl impl) {
         var selfTy = convertHirTy(impl.selfTy());
-        var items = Arrays.stream(impl.items()).map(this::convertImplItem)
+        var items = Arrays.stream(impl.items()).map(item -> this.convertImplItem(item, impl))
                 .collect(ImmutableList.collector());
         return new Impl(selfTy, items);
     }
 
-    private ImplItem convertImplItem(org.key_project.rusty.parser.hir.item.ImplItem item) {
+    private ImplItem convertImplItem(org.key_project.rusty.parser.hir.item.ImplItem item, org.key_project.rusty.parser.hir.item.Impl impl) {
         return switch (item.kind()) {
-            case org.key_project.rusty.parser.hir.item.ImplItemKind.Fn fn -> {
-                // yield new ImplFunction();
-                yield null;
-            }
+            case org.key_project.rusty.parser.hir.item.ImplItemKind.Fn fn -> convertImplFn(fn, item, impl);
+            case org.key_project.rusty.parser.hir.item.ImplItemKind.Const con -> null;
+            case org.key_project.rusty.parser.hir.item.ImplItemKind.Type type -> null;
             default -> throw new IllegalArgumentException("Unknown impl item kind: " + item.kind());
         };
+    }
+
+    private ImplFunction convertImplFn(ImplItemKind.Fn fn, org.key_project.rusty.parser.hir.item.ImplItem item, org.key_project.rusty.parser.hir.item.Impl impl) {
+        var kind = fn.sig().decl().implicitSelf();
+        var name = new Name(item.ident().name());
+        var retTy = convertFnRetTy(fn.sig().decl().output());
+        var trait = impl.ofTrait() != null ? impl.ofTrait().traitRef() : null;
+
+        return new ImplFunction(name, kind, null, retTy, null, item.generics(), convertHirTy(impl.selfTy()), trait);
     }
 
     private Function convertFn(Fn fn, LocalDefId id) {
@@ -241,7 +250,7 @@ public class HirConverter {
         var name = new Name(ident);
         var retTy = convertFnRetTy(fn.sig().decl().output());
         @SuppressWarnings("argument.type.incompatible")
-        Function function = new Function(name, Function.ImplicitSelfKind.None,
+        Function function = new Function(name, ImplicitSelfKind.None,
             null, retTy, null);
         localFns.put(id, function);
         fnsToComplete.put(function, fn);
