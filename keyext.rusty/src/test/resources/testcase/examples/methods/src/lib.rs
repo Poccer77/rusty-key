@@ -3,10 +3,21 @@
 
 use rml_contracts::*;
 
-#[spec {
-    ensures(result)
-}]
-#[pure]
+pub struct TestStruct {
+    truth: bool,
+}
+
+impl TestStruct {
+
+    #[spec {
+        ensures(result)
+    }]
+    #[pure]
+    fn tell_truth() -> bool {
+        true
+    }
+}
+
 pub fn foo() -> bool {
-    true
+    TestStruct::tell_truth()
 }

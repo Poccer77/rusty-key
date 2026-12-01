@@ -114,7 +114,7 @@ public class HirConverter {
         for (var m : crate.types()) {
             rawTypes.put(m.hirId(), m.ty());
         }
-        for (var res : crate.res()) {
+        for (var res : crate.resolutions()) {
             resolutions.put(res.hirId(), res.res());
         }
         Crate crate1 = new Crate(convertMod(crate.topMod()));
@@ -236,13 +236,16 @@ public class HirConverter {
         };
     }
 
-    private ImplFunction convertImplFn(ImplItemKind.Fn fn, org.key_project.rusty.parser.hir.item.ImplItem item, org.key_project.rusty.parser.hir.item.Impl impl) {
+    private ImplFunction convertImplFn(ImplItemKind.Fn fn,
+            org.key_project.rusty.parser.hir.item.ImplItem item,
+            org.key_project.rusty.parser.hir.item.Impl impl) {
         var kind = fn.sig().decl().implicitSelf();
         var name = new Name(item.ident().name());
         var retTy = convertFnRetTy(fn.sig().decl().output());
         var trait = impl.ofTrait() != null ? impl.ofTrait().traitRef() : null;
 
-        return new ImplFunction(name, kind, null, retTy, null, item.generics(), convertHirTy(impl.selfTy()), trait);
+        return new ImplFunction(name, kind, null, retTy, null, item.generics(),
+            convertHirTy(impl.selfTy()), trait);
     }
 
     private Function convertFn(Fn fn, LocalDefId id) {
