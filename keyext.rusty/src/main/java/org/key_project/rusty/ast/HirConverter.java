@@ -679,14 +679,17 @@ public class HirConverter {
         if (ty.path() instanceof org.key_project.rusty.parser.hir.QPath.Resolved(var ty1, var path)
                 &&
                 path.res() instanceof org.key_project.rusty.parser.hir.Res.DefRes(var def)) {
+            final GenericArgs genericArgs = path.segments()[path.segments().length - 1].args();
             switch (def.kind()) {
                 case DefKind.Enum ignored -> {
                     var adt = adts.get(def.id());
                     var args = new ArrayList<GenericTyArg>();
-                    for (var a : path.segments()[path.segments().length - 1].args().args()) {
-                        if (a instanceof GenericArg.Type(HirTy ty2)) {
-                            RustType hirTy = convertHirTy(ty2);
-                            args.add(new GenericTyArgType(hirTy.type()));
+                    if (genericArgs != null) {
+                        for (var a : genericArgs.args()) {
+                            if (a instanceof GenericArg.Type(HirTy ty2)) {
+                                RustType hirTy = convertHirTy(ty2);
+                                args.add(new GenericTyArgType(hirTy.type()));
+                            }
                         }
                     }
                     if (args.isEmpty()) {
@@ -699,10 +702,12 @@ public class HirConverter {
                 case DefKind.Struct ignored -> {
                     var adt = adts.get(def.id());
                     var args = new ArrayList<GenericTyArg>();
-                    for (var a : path.segments()[path.segments().length - 1].args().args()) {
-                        if (a instanceof GenericArg.Type(HirTy ty2)) {
-                            RustType hirTy = convertHirTy(ty2);
-                            args.add(new GenericTyArgType(hirTy.type()));
+                    if (genericArgs != null) {
+                        for (var a : genericArgs.args()) {
+                            if (a instanceof GenericArg.Type(HirTy ty2)) {
+                                RustType hirTy = convertHirTy(ty2);
+                                args.add(new GenericTyArgType(hirTy.type()));
+                            }
                         }
                     }
                     if (args.isEmpty()) {
