@@ -8,7 +8,11 @@ import org.key_project.rusty.parser.hir.HirAdapter;
 
 import org.jspecify.annotations.Nullable;
 
-public sealed interface ItemKind permits Const, Enum, ExternCrate, Fn, Struct, Use, Impl {
+public sealed interface ItemKind
+        permits Const, Enum, ExternCrate, Fn, Struct, Use, ItemKind.ItemKindImpl {
+    record ItemKindImpl(Impl impl) implements ItemKind {
+    }
+
     class Adapter extends HirAdapter<ItemKind> {
         @Override
         public @Nullable Class<? extends ItemKind> getType(String tag) {
@@ -19,7 +23,7 @@ public sealed interface ItemKind permits Const, Enum, ExternCrate, Fn, Struct, U
                 case "Const" -> Const.class;
                 case "Struct" -> Struct.class;
                 case "Enum" -> Enum.class;
-                case "Impl" -> Impl.class;
+                case "Impl" -> ItemKindImpl.class;
                 default -> null;
             };
         }

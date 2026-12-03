@@ -12,6 +12,5 @@ public record Impl(
         Generics generics,
         @Nullable TraitImplHeader ofTrait,
         HirTy selfTy,
-        ImplItem[] items) implements ItemKind {
-
+        ImplItem[] items) {
 }

@@ -20,9 +20,9 @@ import org.key_project.rusty.ast.abstraction.Variant;
 import org.key_project.rusty.ast.expr.*;
 import org.key_project.rusty.ast.expr.Expr;
 import org.key_project.rusty.ast.fn.Function;
-import org.key_project.rusty.ast.fn.ImplFunction;
 import org.key_project.rusty.ast.fn.FunctionParam;
 import org.key_project.rusty.ast.fn.FunctionParamPattern;
+import org.key_project.rusty.ast.fn.ImplFunction;
 import org.key_project.rusty.ast.pat.*;
 import org.key_project.rusty.ast.stmt.ExpressionStatement;
 import org.key_project.rusty.ast.stmt.ItemStatement;
@@ -182,12 +182,13 @@ public class HirConverter {
             case org.key_project.rusty.parser.hir.item.Use use -> convertUse(use);
             case Fn fn -> convertFn(fn, item.ownerId().defId());
             case org.key_project.rusty.parser.hir.item.ExternCrate ec -> convertExternCrate(ec);
-            case org.key_project.rusty.parser.hir.item.Enum e -> null; // Handled by ADT conversion
-                                                                       // above
-            case org.key_project.rusty.parser.hir.item.Struct s -> null; // Handled by ADT
-                                                                         // conversion above
+            case org.key_project.rusty.parser.hir.item.Enum ignore -> null; // Handled by ADT
+                                                                            // conversion
+            // above
+            case org.key_project.rusty.parser.hir.item.Struct ignore -> null; // Handled by ADT
+            // conversion above
             case org.key_project.rusty.parser.hir.item.Const c -> convertConstDef(c);
-            case org.key_project.rusty.parser.hir.item.Impl i -> convertImpl(i);
+            case ItemKind.ItemKindImpl i -> convertImpl(i.impl());
             default -> throw new IllegalArgumentException("Unknown item: " + item);
         };
     }
@@ -227,9 +228,11 @@ public class HirConverter {
         return new Impl(selfTy, items);
     }
 
-    private ImplItem convertImplItem(org.key_project.rusty.parser.hir.item.ImplItem item, org.key_project.rusty.parser.hir.item.Impl impl) {
+    private ImplItem convertImplItem(org.key_project.rusty.parser.hir.item.ImplItem item,
+            org.key_project.rusty.parser.hir.item.Impl impl) {
         return switch (item.kind()) {
-            case org.key_project.rusty.parser.hir.item.ImplItemKind.Fn fn -> convertImplFn(fn, item, impl);
+            case org.key_project.rusty.parser.hir.item.ImplItemKind.Fn fn ->
+                convertImplFn(fn, item, impl);
             case org.key_project.rusty.parser.hir.item.ImplItemKind.Const con -> null;
             case org.key_project.rusty.parser.hir.item.ImplItemKind.Type type -> null;
             default -> throw new IllegalArgumentException("Unknown impl item kind: " + item.kind());

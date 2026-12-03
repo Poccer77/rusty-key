@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.rusty.ast.fn;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.key_project.logic.Name;
 import org.key_project.rusty.ast.ImplItem;
 import org.key_project.rusty.ast.expr.BlockExpression;
@@ -14,13 +13,16 @@ import org.key_project.rusty.parser.hir.item.Generics;
 import org.key_project.rusty.parser.hir.item.ImplicitSelfKind;
 import org.key_project.util.collection.ImmutableList;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
+
 public class ImplFunction extends Function implements ImplItem {
     private Generics implGenerics;
     private RustType selfType;
     private @Nullable TraitRef implTraitRef;
 
     public ImplFunction(Name name, ImplicitSelfKind selfKind, ImmutableList<FunctionParam> params,
-                        RustType returnType, BlockExpression body, Generics implGenerics, RustType selfType, @Nullable TraitRef implTraitRef) {
+            RustType returnType, BlockExpression body, Generics implGenerics, RustType selfType,
+            @Nullable TraitRef implTraitRef) {
         super(name, selfKind, params, returnType, body);
 
         this.implGenerics = implGenerics;

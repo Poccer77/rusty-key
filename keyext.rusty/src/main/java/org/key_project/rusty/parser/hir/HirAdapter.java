@@ -5,7 +5,6 @@
 package org.key_project.rusty.parser.hir;
 
 import java.lang.reflect.Type;
-import java.util.Map;
 
 import com.google.gson.*;
 import org.jspecify.annotations.Nullable;
@@ -21,12 +20,6 @@ public abstract class HirAdapter<T> implements JsonDeserializer<T> {
     public T deserialize(JsonElement jsonElement, Type type,
             JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
         var obj = jsonElement.getAsJsonObject();
-        if (obj.keySet().size() == 2 && obj.keySet().contains("impl")) {
-            var impl = obj.remove("impl").getAsJsonObject();
-            for (Map.Entry<String, JsonElement> entry : impl.entrySet()) {
-                obj.add(entry.getKey(), entry.getValue());
-            }
-        }
         try {
             var tag = obj.remove(this.tagString).getAsString();
             var clazz = getType(tag);
