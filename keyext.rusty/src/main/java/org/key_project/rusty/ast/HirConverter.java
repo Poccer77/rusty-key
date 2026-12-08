@@ -245,10 +245,14 @@ public class HirConverter {
         var kind = fn.sig().decl().implicitSelf();
         var name = new Name(item.ident().name());
         var retTy = convertFnRetTy(fn.sig().decl().output());
+        //var fn2 = new Fn(item.ident(), fn.sig(), item.generics(), fn.body(), );
         var trait = impl.ofTrait() != null ? impl.ofTrait().traitRef() : null;
+        var implFunction = new ImplFunction(name, kind, null, retTy, null, item.generics(),
+                convertHirTy(impl.selfTy()), trait);
+        localFns.put(item.ownerId().defId(), implFunction);
+        //fnsToComplete.put(implFunction, fn);
 
-        return new ImplFunction(name, kind, null, retTy, null, item.generics(),
-            convertHirTy(impl.selfTy()), trait);
+        return implFunction;
     }
 
     private Function convertFn(Fn fn, LocalDefId id) {

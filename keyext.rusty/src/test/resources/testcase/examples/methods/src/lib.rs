@@ -10,14 +10,14 @@ pub struct TestStruct {
 impl TestStruct {
 
     #[spec {
-        ensures(result)
-    }]
+    ensures(result)
+}]
     #[pure]
-    fn tell_truth() -> bool {
+    fn foo() -> bool {
         true
     }
 }
 
-pub fn foo() -> bool {
-    TestStruct::tell_truth()
+pub fn bar() -> bool {
+    TestStruct::foo()
 }

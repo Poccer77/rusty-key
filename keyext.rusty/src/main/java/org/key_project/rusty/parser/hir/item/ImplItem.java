@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later */
 package org.key_project.rusty.parser.hir.item;
 
+import org.jspecify.annotations.Nullable;
+import org.key_project.rusty.parser.hir.DefId;
 import org.key_project.rusty.parser.hir.Ident;
 import org.key_project.rusty.parser.hir.OwnerId;
 import org.key_project.rusty.parser.hir.Span;
@@ -13,5 +15,6 @@ public record ImplItem(
         OwnerId ownerId,
         Generics generics,
         ImplItemKind kind,
+        @Nullable DefId traitItemDefId,
         Span span) {
 }
